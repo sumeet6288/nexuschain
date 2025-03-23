@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="card-title mb-0"><i class="fas fa-upload me-2"></i>Upload Document</h4>
+                </div>
+                <div class="card-body">
+                    <p class="lead">Upload a document to be securely stored on the blockchain</p>
+                    
+                    <div class="alert alert-info" role="alert">
+                        <i class="fas fa-info-circle me-2"></i>Your document will be encrypted with AES-256 before uploading, and only you will be able to decrypt it.
+                    </div>
+                    
+                    <form id="upload-form" method="POST" action="{{ url_for('upload_document') }}" enctype="multipart/form-data">
+                        <div class="mb-4">
+                            <div class="custom-file-input-container">
+                                <label for="document-file" class="form-label">Select Document</label>
+                                <div class="input-group">
+                                    <input type="file" class="form-control" id="document-file" name="document" required>
+                                    <label class="input-group-text" for="document-file">
+                                        <i class="fas fa-file-upload"></i>
+                                    </label>
+                                </div>
+                                <div class="form-text mt-2" id="file-name-display">No file selected</div>
+                            </div>
+                        </div>
+                        
+                        <div class="border rounded p-3 mb-4 blockchain-info">
+                            <h5><i class="fas fa-shield-alt me-2"></i>Security Information</h5>
+                            <ul class="mb-0">
+                                <li>Your document will be encrypted with AES-256 encryption</li>
+                                <li>Document hash will be recorded on the blockchain</li>
+                                <li>Document will be stored in a distributed file system</li>
+                                <li>Only you can access this document with your private key</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg" disabled>
+                                <i class="fas fa-upload me-2"></i>Upload Securely
+                            </button>
+                            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-question-circle me-2"></i>How Document Upload Works</h5>
+                </div>
+                <div class="card-body">
+                    <ol class="list-group list-group-numbered mb-0">
+                        <li class="list-group-item">Your document is encrypted client-side using AES-256 encryption</li>
+                        <li class="list-group-item">The encrypted document is uploaded to our secure servers</li>
+                        <li class="list-group-item">Document is stored in a distributed file system (similar to IPFS)</li>
+                        <li class="list-group-item">A transaction is created with the document's hash and metadata</li>
+                        <li class="list-group-item">The transaction is added to a block in the blockchain</li>
+                        <li class="list-group-item">The block is mined and added to the blockchain permanently</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

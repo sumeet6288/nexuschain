@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">View Document</li>
+                </ol>
+            </nav>
+            
+            <div class="card shadow">
+                <div class="card-header">
+                    <h4 class="card-title mb-0"><i class="fas fa-file-alt me-2"></i>{{ document.filename }}</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h5 class="mb-3">Document Information</h5>
+                            <table class="table">
+                                <tbody>
+                                    <tr>
+                                        <th scope="row">Filename</th>
+                                        <td>{{ document.filename }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row">Upload Date</th>
+                                        <td>{{ document.upload_date.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row">Owner</th>
+                                        <td>{{ session.get('username') }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row">IPFS Hash</th>
+                                        <td><span class="text-monospace">{{ document.ipfs_hash[:16] }}...</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h5 class="mb-3">Blockchain Information</h5>
+                            {% if transaction %}
+                                <table class="table">
+                                    <tbody>
+                                        <tr>
+                                            <th scope="row">Transaction Date</th>
+                                            <td>{{ transaction.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">Document Hash</th>
+                                            <td><span class="text-monospace">{{ transaction.document_hash[:16] }}...</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">Sender</th>
+                                            <td><span class="text-monospace">{{ transaction.sender[:16] }}...</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            {% else %}
+                                <div class="alert alert-warning">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>No blockchain transaction found for this document.
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="fas fa-lock me-2"></i>This document is encrypted with AES-256 and can only be decrypted with your private key.
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <button class="btn btn-primary" 
+                                onclick="downloadDocument({{ document.id }}, '{{ document.filename }}')"
+                                data-document-id="{{ document.id }}">
+                            <i class="fas fa-download me-2"></i>Download Document
+                        </button>
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-history me-2"></i>Access History</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Action</th>
+                                    <th>User</th>
+                                    <th>Timestamp</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for log in document.access_logs %}
+                                    <tr>
+                                        <td>
+                                            {% if log.action == 'view' %}
+                                                <span class="badge bg-info">View</span>
+                                            {% elif log.action == 'download' %}
+                                                <span class="badge bg-success">Download</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">{{ log.action }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ session.get('username') }}</td>
+                                        <td>{{ log.access_time.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                                    </tr>
+                                {% endfor %}
+                                <tr>
+                                    <td><span class="badge bg-primary">Upload</span></td>
+                                    <td>{{ session.get('username') }}</td>
+                                    <td>{{ document.upload_date.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

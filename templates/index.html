@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block content %}
+<header class="header-blockchain">
+    <div class="container header-content text-center">
+        <h1 class="display-4">Secure Document Transfer</h1>
+        <p class="lead">Using blockchain technology and advanced encryption</p>
+    </div>
+</header>
+
+<div class="container">
+    <div class="row align-items-center mb-5">
+        <div class="col-md-6">
+            <h2>Blockchain-Powered Security</h2>
+            <p class="lead">Our platform leverages blockchain technology to ensure the integrity and security of your document transfers.</p>
+            <p>Every document uploaded to our system is encrypted with AES-256 before storage, and its hash is recorded on our immutable blockchain. This means your documents cannot be tampered with or accessed without proper authorization.</p>
+            <div class="mt-4">
+                {% if session.get('user_id') %}
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-primary me-2"><i class="fas fa-tachometer-alt me-1"></i> Go to Dashboard</a>
+                {% else %}
+                    <a href="{{ url_for('register') }}" class="btn btn-primary me-2"><i class="fas fa-user-plus me-1"></i> Register</a>
+                    <a href="{{ url_for('login') }}" class="btn btn-outline-primary"><i class="fas fa-sign-in-alt me-1"></i> Login</a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-md-6 mt-4 mt-md-0 text-center">
+            <svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 600 600" class="img-fluid">
+                <g fill="none" stroke="#6c757d" stroke-width="2">
+                    <circle cx="300" cy="300" r="150" />
+                    <circle cx="300" cy="300" r="200" />
+                    <circle cx="300" cy="300" r="250" />
+                </g>
+                <g fill="#3d5afe" class="node-icon">
+                    <circle cx="300" cy="50" r="20" />
+                    <circle cx="550" cy="300" r="20" />
+                    <circle cx="300" cy="550" r="20" />
+                    <circle cx="50" cy="300" r="20" />
+                </g>
+                <g fill="#6c757d">
+                    <circle cx="427" cy="127" r="15" />
+                    <circle cx="473" cy="427" r="15" />
+                    <circle cx="127" cy="473" r="15" />
+                    <circle cx="127" cy="127" r="15" />
+                </g>
+                <g stroke="#3d5afe" stroke-width="2">
+                    <line x1="300" y1="50" x2="427" y2="127" />
+                    <line x1="427" y1="127" x2="550" y2="300" />
+                    <line x1="550" y1="300" x2="473" y2="427" />
+                    <line x1="473" y1="427" x2="300" y2="550" />
+                    <line x1="300" y1="550" x2="127" y2="473" />
+                    <line x1="127" y1="473" x2="50" y2="300" />
+                    <line x1="50" y1="300" x2="127" y2="127" />
+                    <line x1="127" y1="127" x2="300" y2="50" />
+                </g>
+                <circle cx="300" cy="300" r="50" fill="#6c757d" />
+                <text x="300" y="305" text-anchor="middle" fill="#ffffff" font-family="Arial" font-size="20">SECURE</text>
+            </svg>
+        </div>
+    </div>
+
+    <hr class="my-5">
+
+    <div class="row mb-5">
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 dashboard-card">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-lock fa-3x text-primary"></i>
+                    </div>
+                    <h3 class="card-title">End-to-End Encryption</h3>
+                    <p class="card-text">All documents are encrypted using AES-256 encryption before being stored, ensuring that only authorized users can access their contents.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 dashboard-card">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-link fa-3x text-primary"></i>
+                    </div>
+                    <h3 class="card-title">Blockchain Verified</h3>
+                    <p class="card-text">Document transfers are recorded on our blockchain, creating an immutable record of all transactions and preventing tampering.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 dashboard-card">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-database fa-3x text-primary"></i>
+                    </div>
+                    <h3 class="card-title">IPFS Storage</h3>
+                    <p class="card-text">Documents are stored using a distributed file system similar to IPFS, providing redundancy and resistance to censorship.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-5">
+        <div class="col-md-6 offset-md-3">
+            <div class="card card-blockchain">
+                <div class="card-body">
+                    <h3 class="card-title text-center mb-4">How It Works</h3>
+                    <ol class="list-group list-group-numbered mb-0">
+                        <li class="list-group-item">Upload your document to our secure platform</li>
+                        <li class="list-group-item">Document is encrypted with AES-256 encryption</li>
+                        <li class="list-group-item">Encrypted document is stored in our distributed storage</li>
+                        <li class="list-group-item">Document hash is recorded on the blockchain</li>
+                        <li class="list-group-item">Access document with your private key when needed</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
