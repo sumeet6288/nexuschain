@@ -96,13 +96,34 @@
         <div class="col-md-4">
             <div class="card card-blockchain mb-4 shadow-sm" id="blockchain-status">
                 <div class="card-body">
-                    <h5 class="card-title"><i class="fas fa-link me-2"></i>Blockchain Status</h5>
+                    <h5 class="card-title text-glow"><i class="fas fa-link me-2"></i>Blockchain Network Status</h5>
                     <div class="d-flex justify-content-center my-4">
-                        <div class="spinner-border text-primary" role="status">
+                        <div class="spinner-border" style="color: var(--neon-blue);" role="status">
                             <span class="visually-hidden">Loading...</span>
                         </div>
                     </div>
-                    <p class="text-center text-muted">Loading blockchain data...</p>
+                    <p class="text-center" style="color: var(--neon-blue);">Connecting to blockchain network...</p>
+                </div>
+            </div>
+            
+            <!-- Blockchain Visualization -->
+            <div class="card mb-4 card-blockchain">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-cube me-2"></i>Block Explorer</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="blockchain-visualization" style="overflow-x: auto; white-space: nowrap; padding: 1.5rem; position: relative;">
+                        <div class="blockchain-blocks d-flex" id="blockchain-blocks" style="min-height: 80px;">
+                            <!-- Blockchain blocks will be inserted here by JavaScript -->
+                            <div class="text-center w-100 p-4">
+                                <div class="spinner-border" style="color: var(--neon-blue);" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Connections between blocks drawn as pseudo-arrows -->
+                        <div id="blockchain-connections" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 1;"></div>
+                    </div>
                 </div>
             </div>
             
@@ -112,35 +133,69 @@
                 </div>
                 <div class="card-body">
                     <div class="d-grid gap-2">
-                        <a href="{{ url_for('upload_document') }}" class="btn btn-primary">
+                        <a href="{{ url_for('upload_document') }}" class="btn btn-cyber">
                             <i class="fas fa-upload me-2"></i>Upload Document
                         </a>
-                        <button id="mine-button" class="btn btn-outline-primary" onclick="mineNewBlock()">
-                            <i class="fas fa-hammer me-2"></i>Mine New Block
+                        <button id="mine-button" class="btn btn-outline-primary glow-border" onclick="mineNewBlock()" style="border-color: var(--neon-blue); color: var(--neon-blue);">
+                            <i class="fas fa-microchip me-2"></i>Mine New Block
                         </button>
                     </div>
                 </div>
             </div>
             
-            <div class="card shadow-sm">
+            <div class="card card-blockchain">
                 <div class="card-header">
-                    <h5 class="card-title mb-0"><i class="fas fa-info-circle me-2"></i>System Info</h5>
+                    <h5 class="card-title mb-0"><i class="fas fa-terminal me-2"></i>System Parameters</h5>
                 </div>
-                <div class="card-body">
-                    <ul class="list-group list-group-flush">
-                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                            <span><i class="fas fa-link me-2"></i>Blockchain Length:</span>
-                            <span class="badge bg-primary rounded-pill">{{ blockchain_info.chain_length }}</span>
-                        </li>
-                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                            <span><i class="fas fa-hashtag me-2"></i>Last Block Hash:</span>
-                            <span class="badge bg-secondary text-monospace">{{ blockchain_info.last_block_hash[:8] }}...</span>
-                        </li>
-                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                            <span><i class="fas fa-cogs me-2"></i>Mining Difficulty:</span>
-                            <span class="badge bg-info">{{ blockchain_info.difficulty }}</span>
-                        </li>
-                    </ul>
+                <div class="card-body pb-1">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="cyber-stat-card p-3 mb-3" style="background: rgba(10, 36, 99, 0.3); border-radius: 8px; border-left: 3px solid var(--neon-blue);">
+                                <div class="d-flex align-items-center">
+                                    <div class="icon-bg me-3" style="background: rgba(0, 243, 255, 0.1); border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
+                                        <i class="fas fa-cubes" style="color: var(--neon-blue);"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-monospace" style="font-size: 0.8rem; opacity: 0.7;">BLOCKCHAIN LENGTH</div>
+                                        <div class="text-glow" style="font-size: 1.2rem; font-weight: 600;">{{ blockchain_info.chain_length }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="cyber-stat-card p-3 mb-3" style="background: rgba(10, 36, 99, 0.3); border-radius: 8px; border-left: 3px solid var(--neon-purple);">
+                                <div class="d-flex align-items-center">
+                                    <div class="icon-bg me-3" style="background: rgba(157, 0, 255, 0.1); border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
+                                        <i class="fas fa-cogs" style="color: var(--neon-purple);"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-monospace" style="font-size: 0.8rem; opacity: 0.7;">MINING DIFFICULTY</div>
+                                        <div class="text-glow" style="font-size: 1.2rem; font-weight: 600;">{{ blockchain_info.difficulty }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="cyber-stat-card p-3 mb-3" style="background: rgba(10, 36, 99, 0.3); border-radius: 8px; border-left: 3px solid var(--neon-pink);">
+                                <div class="d-flex align-items-center">
+                                    <div class="icon-bg me-3" style="background: rgba(255, 0, 245, 0.1); border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
+                                        <i class="fas fa-network-wired" style="color: var(--neon-pink);"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-monospace" style="font-size: 0.8rem; opacity: 0.7;">NETWORK NODES</div>
+                                        <div class="text-glow" style="font-size: 1.2rem; font-weight: 600;">{{ blockchain_info.nodes|length or 1 }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="cyber-hash-display p-3 mt-2 mb-3" style="background: rgba(18, 18, 24, 0.6); border-radius: 8px; border: 1px solid rgba(0, 243, 255, 0.2);">
+                        <div class="text-monospace mb-1" style="font-size: 0.8rem; color: var(--neon-blue); opacity: 0.7;">LAST BLOCK HASH</div>
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-hashtag me-2" style="color: var(--neon-blue);"></i>
+                            <code class="text-monospace" style="color: var(--neon-blue); background: transparent; word-break: break-all;">{{ blockchain_info.last_block_hash }}</code>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

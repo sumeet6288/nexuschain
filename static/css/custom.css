@@ -1,9 +1,64 @@
-/* Custom styles for the blockchain document transfer application */
+/* Futuristic Custom styles for the blockchain document transfer application */
+
+:root {
+  --neon-blue: #00f3ff;
+  --neon-purple: #9d00ff;
+  --neon-pink: #ff00f5;
+  --dark-bg: #121212;
+  --cyber-blue: #0a2463;
+  --cyber-accent: #3E92CC;
+  --glass-bg: rgba(18, 18, 24, 0.8);
+  --grid-line: rgba(0, 243, 255, 0.1);
+}
+
+/* Base styling */
+body {
+  background-color: var(--dark-bg);
+  background-image: 
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 30px 30px;
+  background-attachment: fixed;
+}
+
+/* Futuristic Cards with Glass Morphism */
+.card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(0, 243, 255, 0.2);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  transition: all 0.4s ease;
+  margin-bottom: 1.5rem;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 40px rgba(0, 243, 255, 0.2);
+}
+
+.card-header {
+  border-bottom: 1px solid rgba(0, 243, 255, 0.2);
+  background: rgba(10, 36, 99, 0.4);
+}
+
+/* Glowing elements */
+.glow-text {
+  text-shadow: 0 0 10px var(--neon-blue), 0 0 20px rgba(0, 243, 255, 0.5);
+}
+
+.glow-border {
+  border: 1px solid var(--neon-blue);
+  box-shadow: 0 0 10px var(--neon-blue), inset 0 0 5px rgba(0, 243, 255, 0.5);
+}
 
 /* Monospace font for blockchain hashes and technical data */
 .text-monospace {
-  font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-family: 'Space Mono', SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   font-size: 0.9em;
+  color: var(--neon-blue);
+  opacity: 0.9;
 }
 
 /* Custom file input styling */
@@ -16,49 +71,85 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  background: var(--glass-bg);
+  border: 1px solid rgba(0, 243, 255, 0.3);
 }
 
-/* Dashboard cards */
+/* Dashboard cards with cyber styling */
 .dashboard-card {
-  margin-bottom: 1.5rem;
-  transition: transform 0.2s;
+  position: relative;
+  transition: transform 0.3s, box-shadow 0.3s;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--glass-bg);
 }
 
 .dashboard-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+  transform: translateY(-5px) scale(1.02);
+  box-shadow: 0 15px 30px rgba(0, 243, 255, 0.2);
+}
+
+.dashboard-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--neon-purple), var(--neon-blue));
 }
 
 /* Blockchain status panel */
 .blockchain-info {
-  background-color: rgba(33, 37, 41, 0.03);
-  border-radius: 0.25rem;
+  background-color: rgba(10, 36, 99, 0.2);
+  border-radius: 8px;
   padding: 1rem;
+  border: 1px solid rgba(0, 243, 255, 0.2);
 }
 
 /* Document list */
 .document-list {
   max-height: 400px;
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--neon-blue) rgba(18, 18, 24, 0.6);
+}
+
+.document-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.document-list::-webkit-scrollbar-track {
+  background: rgba(18, 18, 24, 0.6);
+}
+
+.document-list::-webkit-scrollbar-thumb {
+  background-color: var(--neon-blue);
+  border-radius: 3px;
 }
 
 .document-item {
   border-left: 3px solid transparent;
-  transition: border-color 0.2s;
+  transition: all 0.3s;
+  background: rgba(18, 18, 24, 0.5);
+  margin-bottom: 2px;
 }
 
 .document-item:hover {
-  border-left-color: var(--bs-primary);
+  border-left-color: var(--neon-blue);
+  background: rgba(10, 36, 99, 0.3);
 }
 
-/* Header with blockchain theme */
+/* Header with futuristic blockchain theme */
 .header-blockchain {
-  background: linear-gradient(45deg, #2b5876, #4e4376);
+  background: linear-gradient(45deg, var(--cyber-blue), #180029);
   color: white;
-  padding: 2rem 0;
+  padding: 3rem 0;
   margin-bottom: 2rem;
   position: relative;
   overflow: hidden;
+  border-bottom: 1px solid rgba(0, 243, 255, 0.3);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
 }
 
 .header-blockchain::before {
@@ -68,8 +159,12 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath fill='%23ffffff' fill-opacity='0.05' d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z'%3E%3C/path%3E%3C/svg%3E");
+  background-image: 
+    radial-gradient(circle at 30% 50%, rgba(157, 0, 255, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 70% 30%, rgba(0, 243, 255, 0.1) 0%, transparent 50%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath fill='%23ffffff' fill-opacity='0.05' d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z'%3E%3C/path%3E%3C/svg%3E");
   z-index: 0;
+  opacity: 0.8;
 }
 
 .header-content {
@@ -82,22 +177,225 @@
   0% {
     transform: scale(1);
     opacity: 1;
+    filter: drop-shadow(0 0 2px var(--neon-blue));
   }
   50% {
     transform: scale(1.05);
-    opacity: 0.7;
+    opacity: 0.8;
+    filter: drop-shadow(0 0 8px var(--neon-blue));
   }
   100% {
     transform: scale(1);
     opacity: 1;
+    filter: drop-shadow(0 0 2px var(--neon-blue));
   }
 }
 
 .node-icon {
-  animation: pulse 2s infinite;
+  animation: pulse 3s infinite;
+  fill: var(--neon-blue);
 }
 
 /* Custom card for blockchain status */
 .card-blockchain {
-  border-top: 4px solid #3d5afe;
+  position: relative;
+  border-radius: 12px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(0, 243, 255, 0.2);
+  overflow: hidden;
+}
+
+.card-blockchain::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
+  z-index: 2;
+}
+
+/* Futuristic buttons */
+.btn-cyber {
+  background: linear-gradient(45deg, #0a2463, #3E92CC);
+  border: none;
+  color: white;
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+  transition: all 0.3s;
+}
+
+.btn-cyber::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: all 0.6s;
+  z-index: -1;
+}
+
+.btn-cyber:hover::before {
+  left: 100%;
+}
+
+/* Data visualization elements */
+.cyber-badge {
+  background: rgba(10, 36, 99, 0.6);
+  border: 1px solid var(--neon-blue);
+  box-shadow: 0 0 5px rgba(0, 243, 255, 0.5);
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.8rem;
+  color: var(--neon-blue);
+}
+
+/* Futuristic table */
+.table {
+  background: rgba(18, 18, 24, 0.5);
+  color: #e0e0e0;
+  border-radius: 8px;
+  overflow: hidden;
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+}
+
+.table th {
+  background: rgba(10, 36, 99, 0.6);
+  color: white;
+  font-weight: 500;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  letter-spacing: 1px;
+}
+
+.table td, .table th {
+  padding: 0.75rem;
+  border-bottom: 1px solid rgba(0, 243, 255, 0.1);
+}
+
+.table tbody tr {
+  transition: background-color 0.3s;
+}
+
+.table tbody tr:hover {
+  background-color: rgba(10, 36, 99, 0.3);
+}
+
+/* Futuristic form controls */
+.form-control, .input-group-text {
+  background: rgba(18, 18, 24, 0.7);
+  border: 1px solid rgba(0, 243, 255, 0.3);
+  color: #e0e0e0;
+  transition: all 0.3s;
+}
+
+.form-control:focus {
+  background: rgba(18, 18, 24, 0.9);
+  border-color: var(--neon-blue);
+  box-shadow: 0 0 0 0.25rem rgba(0, 243, 255, 0.25);
+  color: white;
+}
+
+.input-group-text {
+  color: var(--neon-blue);
+}
+
+/* Navbar styling */
+.navbar {
+  background: rgba(18, 18, 24, 0.8) !important;
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(0, 243, 255, 0.2);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.navbar-brand {
+  font-weight: 700;
+  color: white !important;
+  letter-spacing: 1px;
+}
+
+.nav-link {
+  color: rgba(255, 255, 255, 0.8) !important;
+  margin: 0 0.5rem;
+  position: relative;
+  transition: all 0.3s;
+}
+
+.nav-link:hover {
+  color: var(--neon-blue) !important;
+}
+
+.nav-link::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 0;
+  height: 2px;
+  background: var(--neon-blue);
+  transition: all 0.3s;
+  transform: translateX(-50%);
+  opacity: 0;
+}
+
+.nav-link:hover::after {
+  width: 100%;
+  opacity: 1;
+}
+
+/* Footer styling */
+.footer {
+  background: rgba(18, 18, 24, 0.8) !important;
+  backdrop-filter: blur(10px);
+  border-top: 1px solid rgba(0, 243, 255, 0.2);
+}
+
+/* Glowing text effect */
+@keyframes textGlow {
+  0% {
+    text-shadow: 0 0 5px rgba(0, 243, 255, 0.5);
+  }
+  50% {
+    text-shadow: 0 0 15px rgba(0, 243, 255, 0.8), 0 0 30px rgba(0, 243, 255, 0.4);
+  }
+  100% {
+    text-shadow: 0 0 5px rgba(0, 243, 255, 0.5);
+  }
+}
+
+.text-glow {
+  animation: textGlow 3s infinite;
+  color: white;
+}
+
+/* Custom notification/alert styling */
+.alert {
+  background: var(--glass-bg);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(0, 243, 255, 0.2);
+  color: white;
+}
+
+.alert-success {
+  border-left: 4px solid #00ff9d;
+}
+
+.alert-danger {
+  border-left: 4px solid #ff0050;
+}
+
+.alert-info {
+  border-left: 4px solid var(--neon-blue);
+}
+
+.alert-warning {
+  border-left: 4px solid #ffcc00;
 }
