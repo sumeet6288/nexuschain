@@ -415,7 +415,13 @@ def admin_blockchain():
     
     return render_template('admin/blockchain.html', chain=chain)
 
-# API endpoints for P2P network
+# API endpoints for P2P network and admin functionality
+@app.route('/api/users', methods=['GET'])
+@admin_required
+def get_users_api():
+    users = User.query.all()
+    return jsonify([{'id': user.id, 'username': user.username} for user in users])
+
 @app.route('/api/chain', methods=['GET'])
 def get_chain():
     chain_data = []
@@ -492,6 +498,20 @@ def mine():
         'previous_hash': new_block.previous_hash
     }
     return jsonify(response), 200
+
+# Error handlers
+@app.errorhandler(403)
+def forbidden_error(error):
+    return render_template('403.html'), 403
+
+@app.errorhandler(404)
+def not_found_error(error):
+    return render_template('404.html'), 404
+
+@app.errorhandler(500)
+def internal_error(error):
+    db.session.rollback()  # Roll back any failed database transactions
+    return render_template('500.html'), 500
 
 # Create tables in the database
 with app.app_context():

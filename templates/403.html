@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card-blockchain">
+                <div class="card-body text-center py-5">
+                    <h1 class="glow-text mb-4">
+                        <i class="fas fa-lock fa-lg me-3"></i>403
+                    </h1>
+                    <h2 class="mb-4">Access Denied</h2>
+                    <p class="lead mb-4">You do not have permission to access this page.</p>
+                    <div class="mt-4">
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-cyber">
+                            <i class="fas fa-home me-2"></i>Return to Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

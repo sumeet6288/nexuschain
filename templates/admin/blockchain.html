@@ -1,0 +1,206 @@
+{% extends "admin/base.html" %}
+
+{% block admin_title %}Blockchain Explorer{% endblock %}
+
+{% block admin_actions %}
+<a href="{{ url_for('admin_dashboard') }}" class="btn btn-cyber">
+    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+</a>
+<button class="btn btn-cyber" onclick="location.reload()">
+    <i class="fas fa-sync-alt me-2"></i>Refresh
+</button>
+{% endblock %}
+
+{% block admin_content %}
+<div class="card-blockchain mb-4">
+    <div class="card-body">
+        <h5 class="card-title mb-4">
+            <i class="fas fa-link me-2"></i>Blockchain Explorer
+            <small class="text-muted ms-2">({{ chain|length }} blocks)</small>
+        </h5>
+        
+        <div class="blockchain-visualization mb-4">
+            <div class="d-flex flex-wrap" id="blockchain-viz-container">
+                <!-- Will be populated by JavaScript -->
+            </div>
+        </div>
+        
+        <div id="blocks-accordion" class="accordion">
+            {% for block in chain %}
+            <div class="accordion-item card-blockchain mb-3">
+                <h2 class="accordion-header" id="heading-{{ block.index }}">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-{{ block.index }}" aria-expanded="false" aria-controls="collapse-{{ block.index }}">
+                        <div class="d-flex align-items-center justify-content-between w-100">
+                            <div>
+                                <i class="fas fa-cube me-2"></i>Block #{{ block.index }}
+                                {% if block.index == 0 %}
+                                    <span class="badge bg-secondary ms-2">Genesis</span>
+                                {% endif %}
+                            </div>
+                            <div class="ms-auto me-4">
+                                <small class="text-muted">{{ block.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</small>
+                            </div>
+                            <div>
+                                <span class="badge bg-primary">{{ block.transactions|length }} transactions</span>
+                            </div>
+                        </div>
+                    </button>
+                </h2>
+                <div id="collapse-{{ block.index }}" class="accordion-collapse collapse" aria-labelledby="heading-{{ block.index }}" data-bs-parent="#blocks-accordion">
+                    <div class="accordion-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <small class="text-muted d-block">Block Hash</small>
+                                    <span class="text-monospace" style="word-break: break-all;">{{ block.hash }}</span>
+                                </div>
+                                <div class="mb-3">
+                                    <small class="text-muted d-block">Previous Hash</small>
+                                    <span class="text-monospace" style="word-break: break-all;">{{ block.previous_hash }}</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <small class="text-muted d-block">Proof</small>
+                                    <span class="text-monospace">{{ block.proof }}</span>
+                                </div>
+                                <div class="mb-3">
+                                    <small class="text-muted d-block">Timestamp</small>
+                                    <span>{{ block.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        {% if block.transactions %}
+                        <div class="mt-4">
+                            <h6 class="glow-text mb-3">Transactions</h6>
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Document ID</th>
+                                            <th>Document Hash</th>
+                                            <th>Sender (Public Key)</th>
+                                            <th>Timestamp</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for tx in block.transactions %}
+                                        <tr>
+                                            <td>{{ tx.document_id }}</td>
+                                            <td>
+                                                <span class="text-monospace" title="{{ tx.document_hash }}">
+                                                    {{ tx.document_hash | truncate(20, true) }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <span class="text-monospace" title="{{ tx.sender }}">
+                                                    {{ tx.sender | truncate(20, true) }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                {% if tx.timestamp is string %}
+                                                    {{ tx.timestamp }}
+                                                {% else %}
+                                                    {{ tx.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="alert alert-info mt-3">
+                            <i class="fas fa-info-circle me-2"></i>This block has no transactions
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block admin_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Blockchain visualization
+    const container = document.getElementById('blockchain-viz-container');
+    const blocks = {{ chain|tojson }};
+    
+    function createBlockElement(block, isGenesis = false) {
+        const blockDiv = document.createElement('div');
+        blockDiv.className = 'blockchain-block card-blockchain m-2';
+        blockDiv.style.width = '150px';
+        blockDiv.style.padding = '15px';
+        blockDiv.style.textAlign = 'center';
+        blockDiv.style.borderRadius = '8px';
+        blockDiv.style.cursor = 'pointer';
+        blockDiv.style.transition = 'transform 0.3s, box-shadow 0.3s';
+        
+        blockDiv.innerHTML = `
+            <div>
+                <i class="fas fa-cube mb-2" style="font-size: 24px; color: var(--neon-blue);"></i>
+                <div class="mb-1">Block #${block.index}</div>
+                <div class="small text-muted">${block.transactions.length} tx</div>
+                ${isGenesis ? '<span class="badge bg-secondary mt-2">Genesis</span>' : ''}
+            </div>
+        `;
+        
+        // Add click handler to open accordion
+        blockDiv.addEventListener('click', () => {
+            const accordionButton = document.querySelector(`#heading-${block.index} .accordion-button`);
+            if (accordionButton) {
+                accordionButton.click();
+                // Scroll to the accordion item
+                document.querySelector(`#collapse-${block.index}`).scrollIntoView({ 
+                    behavior: 'smooth', 
+                    block: 'center' 
+                });
+            }
+        });
+        
+        // Add hover effect
+        blockDiv.addEventListener('mouseenter', () => {
+            blockDiv.style.transform = 'translateY(-5px)';
+            blockDiv.style.boxShadow = '0 8px 16px rgba(0, 243, 255, 0.3)';
+        });
+        
+        blockDiv.addEventListener('mouseleave', () => {
+            blockDiv.style.transform = 'translateY(0)';
+            blockDiv.style.boxShadow = 'none';
+        });
+        
+        return blockDiv;
+    }
+    
+    function createChainLink() {
+        const link = document.createElement('div');
+        link.className = 'blockchain-link d-flex align-items-center mx-1';
+        link.innerHTML = `
+            <div style="width: 50px; height: 4px; background: var(--neon-blue); opacity: 0.7;"></div>
+        `;
+        return link;
+    }
+    
+    // Create visual blockchain
+    if (blocks && blocks.length > 0) {
+        blocks.forEach((block, index) => {
+            const isGenesis = index === 0;
+            container.appendChild(createBlockElement(block, isGenesis));
+            
+            // Add chain link between blocks
+            if (index < blocks.length - 1) {
+                container.appendChild(createChainLink());
+            }
+        });
+    } else {
+        container.innerHTML = '<div class="alert alert-info">No blocks in the blockchain yet</div>';
+    }
+});
+</script>
+{% endblock %}
