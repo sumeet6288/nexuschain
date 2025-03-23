@@ -12,7 +12,11 @@ import json
 from functools import wraps
 
 # Configure logging
-logging.basicConfig(level=logging.DEBUG)
+logging.basicConfig(
+    level=logging.DEBUG,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+    datefmt='%Y-%m-%d %H:%M:%S'
+)
 logger = logging.getLogger(__name__)
 
 # Base class for SQLAlchemy models
@@ -232,73 +236,112 @@ def view_document(doc_id):
     if 'user_id' not in session:
         flash('Please log in to view documents')
         return redirect(url_for('login'))
+    
+    try:
+        document = Document.query.get_or_404(doc_id)
+        user_id = session['user_id']
         
-    document = Document.query.get_or_404(doc_id)
-    user_id = session['user_id']
-    
-    # Check if user is authorized to view the document
-    if document.owner_id != user_id:
-        flash('You do not have permission to view this document')
+        # Check if user is authorized to view the document
+        if document.owner_id != user_id:
+            logger.warning(f"Unauthorized view attempt: User {user_id} tried to view document {doc_id} owned by {document.owner_id}")
+            flash('You do not have permission to view this document')
+            return redirect(url_for('dashboard'))
+        
+        # Log access
+        try:
+            log_entry = AccessLog(
+                document_id=doc_id,
+                user_id=user_id,
+                access_time=datetime.utcnow(),
+                action='view'
+            )
+            db.session.add(log_entry)
+            db.session.commit()
+            logger.info(f"User {user_id} is viewing document {doc_id} - {document.filename}")
+        except Exception as e:
+            logger.error(f"Failed to log access for document {doc_id}: {str(e)}")
+            # Continue even if logging fails
+            db.session.rollback()
+        
+        # Get blockchain transaction for this document
+        transaction = None
+        try:
+            for block in blockchain.chain:
+                for tx in block.transactions:
+                    if hasattr(tx, 'document_id') and tx.document_id == doc_id:
+                        transaction = tx
+                        break
+                if transaction:
+                    break
+            
+            if transaction:
+                logger.info(f"Found blockchain transaction for document {doc_id}")
+            else:
+                logger.warning(f"No blockchain transaction found for document {doc_id}")
+        except Exception as e:
+            logger.error(f"Error finding blockchain transaction for document {doc_id}: {str(e)}")
+            # Continue even if transaction lookup fails
+        
+        return render_template('view_document.html', document=document, transaction=transaction)
+        
+    except Exception as e:
+        logger.error(f"Error in view_document for doc_id={doc_id}: {str(e)}")
+        flash('An error occurred while processing your request')
         return redirect(url_for('dashboard'))
-    
-    # Log access
-    log_entry = AccessLog(
-        document_id=doc_id,
-        user_id=user_id,
-        access_time=datetime.utcnow(),
-        action='view'
-    )
-    db.session.add(log_entry)
-    db.session.commit()
-    
-    # Get blockchain transaction for this document
-    transaction = None
-    for block in blockchain.chain:
-        for tx in block.transactions:
-            if hasattr(tx, 'document_id') and tx.document_id == doc_id:
-                transaction = tx
-                break
-        if transaction:
-            break
-    
-    return render_template('view_document.html', document=document, transaction=transaction)
 
 @app.route('/document/download/<int:doc_id>')
 def download_document(doc_id):
     if 'user_id' not in session:
         flash('Please log in to download documents')
         return redirect(url_for('login'))
+    
+    try:
+        document = Document.query.get_or_404(doc_id)
+        user_id = session['user_id']
         
-    document = Document.query.get_or_404(doc_id)
-    user_id = session['user_id']
-    
-    # Check if user is authorized to download the document
-    if document.owner_id != user_id:
-        flash('You do not have permission to download this document')
+        # Check if user is authorized to download the document
+        if document.owner_id != user_id:
+            logger.warning(f"Unauthorized download attempt: User {user_id} tried to download document {doc_id} owned by {document.owner_id}")
+            flash('You do not have permission to download this document')
+            return redirect(url_for('dashboard'))
+        
+        # Log access
+        log_entry = AccessLog(
+            document_id=doc_id,
+            user_id=user_id,
+            access_time=datetime.utcnow(),
+            action='download'
+        )
+        db.session.add(log_entry)
+        db.session.commit()
+        logger.info(f"User {user_id} is downloading document {doc_id} - {document.filename}")
+        
+        # Retrieve encrypted data from IPFS
+        encrypted_data = ipfs_mock.get(document.ipfs_hash)
+        if not encrypted_data:
+            logger.error(f"Document data not found in IPFS: hash={document.ipfs_hash}")
+            flash('Error: Document data not found in storage')
+            return redirect(url_for('dashboard'))
+        
+        try:
+            # Decrypt the data
+            decrypted_data = decrypt_file(encrypted_data, document.document_key)
+            
+            # Send file to client
+            return send_file(
+                io.BytesIO(decrypted_data),
+                download_name=document.filename,
+                as_attachment=True
+            )
+        except Exception as e:
+            logger.error(f"Error decrypting document {doc_id}: {str(e)}")
+            flash('Error: Could not decrypt the document')
+            return redirect(url_for('dashboard'))
+            
+    except Exception as e:
+        logger.error(f"Error in download_document for doc_id={doc_id}: {str(e)}")
+        flash('An error occurred while processing your request')
         return redirect(url_for('dashboard'))
-    
-    # Log access
-    log_entry = AccessLog(
-        document_id=doc_id,
-        user_id=user_id,
-        access_time=datetime.utcnow(),
-        action='download'
-    )
-    db.session.add(log_entry)
-    db.session.commit()
-    
-    # Retrieve encrypted data from IPFS
-    encrypted_data = ipfs_mock.get(document.ipfs_hash)
-    
-    # Decrypt the data
-    decrypted_data = decrypt_file(encrypted_data, document.document_key)
-    
-    # Send file to client
-    return send_file(
-        io.BytesIO(decrypted_data),
-        download_name=document.filename,
-        as_attachment=True
-    )
 
 # Admin authentication decorator
 def admin_required(f):
@@ -510,7 +553,24 @@ def not_found_error(error):
 
 @app.errorhandler(500)
 def internal_error(error):
-    db.session.rollback()  # Roll back any failed database transactions
+    # Get exception information
+    import sys
+    exc_type, exc_value, exc_traceback = sys.exc_info()
+    
+    # Log the error details
+    logger.error("500 Internal Server Error")
+    logger.error(f"Exception type: {exc_type}")
+    logger.error(f"Exception value: {exc_value}")
+    
+    # Log the traceback
+    import traceback
+    tb_lines = traceback.format_exception(exc_type, exc_value, exc_traceback)
+    for line in tb_lines:
+        logger.error(line.rstrip())
+    
+    # Roll back any failed database transactions
+    db.session.rollback()
+    
     return render_template('500.html'), 500
 
 # Create tables in the database

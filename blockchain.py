@@ -1,9 +1,13 @@
 import hashlib
 import json
 import time
+import logging
 from datetime import datetime
 from urllib.parse import urlparse
 import requests
+
+# Configure logging
+logger = logging.getLogger(__name__)
 
 class Transaction:
     def __init__(self, sender, document_id, document_hash, timestamp=None):
@@ -113,39 +117,50 @@ class Blockchain:
         """
         Creates a new Block and adds it to the chain after validation
         """
-        if not self.chain:
-            self.create_genesis_block()
-        
-        last_block = self.get_last_block()
-        last_proof = last_block.proof
-        proof = self.proof_of_work(last_proof)
-        
-        # Reward the miner by adding a transaction
-        reward_transaction = Transaction(
-            sender="0",  # 0 indicates a mining reward
-            document_id=None,
-            document_hash=None,
-            timestamp=datetime.utcnow()
-        )
-        
-        # Add reward transaction to pending transactions
-        self.pending_transactions.append(reward_transaction)
-        
-        # Create a new block
-        block = Block(
-            index=last_block.index + 1,
-            transactions=self.pending_transactions,
-            proof=proof,
-            previous_hash=last_block.hash
-        )
-        
-        # Reset the current list of pending transactions
-        self.pending_transactions = []
-        
-        # Add the new block to the chain
-        self.chain.append(block)
-        
-        return block
+        logger.info(f"Starting to mine a new block with miner address: {miner_address}")
+        try:
+            if not self.chain:
+                logger.info("No existing blockchain found. Creating genesis block.")
+                self.create_genesis_block()
+            
+            last_block = self.get_last_block()
+            last_proof = last_block.proof
+            logger.info(f"Starting proof of work. Last proof: {last_proof}")
+            
+            proof = self.proof_of_work(last_proof)
+            logger.info(f"Proof of work completed. New proof: {proof}")
+            
+            # Reward the miner by adding a transaction
+            reward_transaction = Transaction(
+                sender="0",  # 0 indicates a mining reward
+                document_id=None,
+                document_hash=None,
+                timestamp=datetime.utcnow()
+            )
+            
+            # Add reward transaction to pending transactions
+            self.pending_transactions.append(reward_transaction)
+            logger.info(f"Mining reward transaction added. Total pending transactions: {len(self.pending_transactions)}")
+            
+            # Create a new block
+            block = Block(
+                index=last_block.index + 1,
+                transactions=self.pending_transactions,
+                proof=proof,
+                previous_hash=last_block.hash
+            )
+            
+            # Reset the current list of pending transactions
+            self.pending_transactions = []
+            
+            # Add the new block to the chain
+            self.chain.append(block)
+            logger.info(f"New block added to chain. Chain length: {len(self.chain)}, Block index: {block.index}, Hash: {block.hash[:10]}...")
+            
+            return block
+        except Exception as e:
+            logger.error(f"Error mining block: {str(e)}")
+            raise
     
     def register_node(self, address):
         """
@@ -182,31 +197,54 @@ class Blockchain:
         Consensus algorithm: resolves conflicts by replacing our chain
         with the longest valid chain in the network
         """
-        neighbours = self.nodes
-        new_chain = None
-        
-        # Find the chains longer than ours
-        max_length = len(self.chain)
-        
-        # Grab and verify the chains from all the nodes in our network
-        for node in neighbours:
-            response = requests.get(f'http://{node}/api/chain')
+        logger.info("Starting consensus process to resolve conflicts...")
+        try:
+            neighbours = self.nodes
+            new_chain = None
             
-            if response.status_code == 200:
-                length = response.json()['length']
-                chain = response.json()['chain']
-                
-                # Convert the chain data back to Block objects
-                reconstructed_chain = [Block.from_dict(block_data) for block_data in chain]
-                
-                # Check if the length is longer and the chain is valid
-                if length > max_length and self.valid_chain(reconstructed_chain):
-                    max_length = length
-                    new_chain = reconstructed_chain
-        
-        # Replace our chain if we discovered a new, valid, longer chain
-        if new_chain:
-            self.chain = new_chain
-            return True
-        
-        return False
+            # Find the chains longer than ours
+            max_length = len(self.chain)
+            logger.info(f"Current chain length: {max_length}, Number of peers: {len(neighbours)}")
+            
+            # Grab and verify the chains from all the nodes in our network
+            for node in neighbours:
+                logger.info(f"Requesting chain from node: {node}")
+                try:
+                    response = requests.get(f'http://{node}/api/chain')
+                    
+                    if response.status_code == 200:
+                        chain_data = response.json()
+                        if 'length' in chain_data and 'chain' in chain_data:
+                            length = chain_data['length']
+                            chain = chain_data['chain']
+                            logger.info(f"Received chain from {node}, length: {length}")
+                            
+                            # Convert the chain data back to Block objects
+                            reconstructed_chain = [Block.from_dict(block_data) for block_data in chain]
+                            
+                            # Check if the length is longer and the chain is valid
+                            is_valid = self.valid_chain(reconstructed_chain)
+                            logger.info(f"Chain from {node} is valid: {is_valid}")
+                            
+                            if length > max_length and is_valid:
+                                max_length = length
+                                new_chain = reconstructed_chain
+                                logger.info(f"Found longer valid chain from {node}, length: {length}")
+                        else:
+                            logger.warning(f"Invalid response format from node {node}")
+                    else:
+                        logger.warning(f"Failed to get chain from {node}, status code: {response.status_code}")
+                except Exception as e:
+                    logger.error(f"Error connecting to node {node}: {str(e)}")
+            
+            # Replace our chain if we discovered a new, valid, longer chain
+            if new_chain:
+                logger.info(f"Replacing chain with new chain of length {len(new_chain)}")
+                self.chain = new_chain
+                return True
+            else:
+                logger.info("No valid longer chain found, keeping current chain")
+                return False
+        except Exception as e:
+            logger.error(f"Error in resolve_conflicts: {str(e)}")
+            return False
