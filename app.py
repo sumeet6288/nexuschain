@@ -575,6 +575,36 @@ def internal_error(error):
 
 # Create tables in the database
 with app.app_context():
+    # Check if we need to migrate the user table to add admin flag
+    inspector = db.inspect(db.engine)
+    columns = [column['name'] for column in inspector.get_columns('user')]
+    
+    # Add new columns if they don't exist
+    need_migration = False
+    
+    if 'is_admin' not in columns:
+        logger.info("Adding is_admin column to user table")
+        db.session.execute(db.text("ALTER TABLE user ADD COLUMN is_admin BOOLEAN DEFAULT FALSE"))
+        need_migration = True
+    
+    if 'is_active' not in columns:
+        logger.info("Adding is_active column to user table")
+        db.session.execute(db.text("ALTER TABLE user ADD COLUMN is_active BOOLEAN DEFAULT TRUE"))
+        need_migration = True
+    
+    if 'last_login' not in columns:
+        logger.info("Adding last_login column to user table")
+        db.session.execute(db.text("ALTER TABLE user ADD COLUMN last_login DATETIME"))
+        need_migration = True
+    
+    # Set the admin user if we did a migration
+    if need_migration:
+        # Set the first user (admin) as admin
+        db.session.execute(db.text("UPDATE user SET is_admin = TRUE WHERE id = 1"))
+        db.session.commit()
+        logger.info("User 'admin' has been granted admin privileges")
+    
+    # Create any new tables
     db.create_all()
     
     # Initialize the blockchain with genesis block if empty
