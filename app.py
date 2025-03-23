@@ -82,7 +82,7 @@ def register():
             username=username,
             password_hash=generate_password_hash(password),
             public_key=public_key,
-            private_key_encrypted=encrypt_file(private_key.encode(), password)
+            private_key_encrypted=encrypt_file(private_key.encode(), password.encode())
         )
         
         db.session.add(new_user)
