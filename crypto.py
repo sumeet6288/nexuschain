@@ -80,11 +80,39 @@ def decrypt_with_private_key(ciphertext, private_key_pem):
     
     return plaintext
 
-def encrypt_file(file_data, key):
+def derive_key(password, salt=None):
     """
-    Encrypt a file using AES-256 with the given key.
-    Returns the encrypted data.
+    Derive a 32-byte (256-bit) key from a password using PBKDF2.
+    Returns (key, salt) where salt is either the provided salt or a new random salt.
     """
+    from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
+    
+    # Generate salt if not provided
+    if salt is None:
+        salt = os.urandom(16)
+    
+    # Use PBKDF2 to derive a key
+    kdf = PBKDF2HMAC(
+        algorithm=hashes.SHA256(),
+        length=32,  # 32 bytes = 256 bits
+        salt=salt,
+        iterations=100000,  # Recommended number of iterations
+        backend=default_backend()
+    )
+    
+    # Derive a 32-byte key
+    key = kdf.derive(password)
+    
+    return key, salt
+
+def encrypt_file(file_data, password):
+    """
+    Encrypt a file using AES-256 with a key derived from the password.
+    Returns the encrypted data with salt prepended for later decryption.
+    """
+    # Derive key from password
+    key, salt = derive_key(password)
+    
     # Generate random IV (Initialization Vector)
     iv = os.urandom(16)
     
@@ -103,17 +131,29 @@ def encrypt_file(file_data, key):
     # Encrypt the data
     encrypted_data = encryptor.update(padded_data) + encryptor.finalize()
     
-    # Prepend IV to the encrypted data
-    return iv + encrypted_data
+    # Prepend salt and IV to the encrypted data
+    return salt + iv + encrypted_data
 
-def decrypt_file(encrypted_data, key):
+def decrypt_file(encrypted_data, password_or_key):
     """
-    Decrypt a file using AES-256 with the given key.
+    Decrypt a file using AES-256.
+    If a password (bytes) is provided, it uses salt (first 16 bytes) to derive the key.
+    If a key (bytes) is provided directly, it uses it as is.
     Returns the decrypted data.
     """
-    # Extract IV from the beginning of the encrypted data
-    iv = encrypted_data[:16]
-    actual_encrypted_data = encrypted_data[16:]
+    # If password is provided, derive key using salt from encrypted data
+    if len(password_or_key) != 32:  # Not a 32-byte key
+        # First 16 bytes are salt, next 16 bytes are IV
+        salt = encrypted_data[:16]
+        iv = encrypted_data[16:32]
+        actual_encrypted_data = encrypted_data[32:]
+        # Derive key from password and salt
+        key, _ = derive_key(password_or_key, salt)
+    else:
+        # Using a direct key, first 16 bytes are IV
+        iv = encrypted_data[:16]
+        actual_encrypted_data = encrypted_data[16:]
+        key = password_or_key
     
     # Create AES cipher
     cipher = Cipher(
