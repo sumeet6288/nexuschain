@@ -1,0 +1,88 @@
+{% extends "admin/base.html" %}
+
+{% block admin_title %}Document Management{% endblock %}
+
+{% block admin_actions %}
+<a href="{{ url_for('admin_dashboard') }}" class="btn btn-cyber">
+    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+</a>
+{% endblock %}
+
+{% block admin_content %}
+<div class="card-blockchain">
+    <div class="card-body">
+        <h5 class="card-title mb-4">
+            <i class="fas fa-file-alt me-2"></i>All Documents
+            <small class="text-muted ms-2">({{ documents|length }} total)</small>
+        </h5>
+        
+        <div class="table-responsive">
+            <table class="table" id="documents-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Filename</th>
+                        <th>Owner</th>
+                        <th>Upload Date</th>
+                        <th>IPFS Hash</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for doc in documents %}
+                    <tr>
+                        <td>{{ doc.id }}</td>
+                        <td title="{{ doc.filename }}">{{ doc.filename | truncate(25, true) }}</td>
+                        <td id="owner-{{ doc.owner_id }}">{{ doc.owner_id }}</td>
+                        <td>{{ doc.upload_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>
+                            <span class="text-monospace" title="{{ doc.ipfs_hash }}">
+                                {{ doc.ipfs_hash | truncate(15, true) }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <a href="{{ url_for('admin_user_details', user_id=doc.owner_id) }}" class="btn btn-cyber btn-sm" title="View Owner">
+                                    <i class="fas fa-user"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block admin_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Function to load owner usernames
+    async function loadOwnerUsernames() {
+        try {
+            const response = await fetch('/api/users');
+            if (response.ok) {
+                const users = await response.json();
+                
+                // Replace owner IDs with usernames
+                users.forEach(user => {
+                    const ownerCells = document.querySelectorAll(`#owner-${user.id}`);
+                    ownerCells.forEach(cell => {
+                        cell.textContent = user.username;
+                    });
+                });
+            }
+        } catch (error) {
+            console.error('Error loading user data:', error);
+        }
+    }
+    
+    // Load owner usernames if we have documents
+    if (document.querySelector('#documents-table tbody tr')) {
+        loadOwnerUsernames();
+    }
+});
+</script>
+{% endblock %}

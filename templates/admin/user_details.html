@@ -1,0 +1,181 @@
+{% extends "admin/base.html" %}
+
+{% block admin_title %}User Details{% endblock %}
+
+{% block admin_actions %}
+<a href="{{ url_for('admin_users') }}" class="btn btn-cyber">
+    <i class="fas fa-arrow-left me-2"></i>Back to Users
+</a>
+{% endblock %}
+
+{% block admin_content %}
+<div class="row">
+    <!-- User Info -->
+    <div class="col-md-4 mb-4">
+        <div class="card-blockchain">
+            <div class="card-body">
+                <h5 class="card-title mb-4">
+                    <i class="fas fa-user me-2"></i>{{ user.username }}
+                    {% if user.is_admin %}
+                        <span class="badge bg-primary ms-2">Admin</span>
+                    {% endif %}
+                </h5>
+                
+                <div class="user-details">
+                    <div class="mb-3">
+                        <small class="text-muted d-block">User ID</small>
+                        <span class="text-monospace">{{ user.id }}</span>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <small class="text-muted d-block">Registration Date</small>
+                        <span>{{ user.registration_date.strftime('%Y-%m-%d %H:%M:%S') }}</span>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <small class="text-muted d-block">Last Login</small>
+                        {% if user.last_login %}
+                            <span>{{ user.last_login.strftime('%Y-%m-%d %H:%M:%S') }}</span>
+                        {% else %}
+                            <span class="text-muted">Never</span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <small class="text-muted d-block">Status</small>
+                        {% if user.is_active %}
+                            <span class="badge bg-success">Active</span>
+                        {% else %}
+                            <span class="badge bg-danger">Inactive</span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <small class="text-muted d-block">Documents</small>
+                        <span class="cyber-badge">{{ documents|length }}</span>
+                    </div>
+                </div>
+                
+                <hr class="my-4" style="border-color: rgba(0, 243, 255, 0.2);">
+                
+                <div class="user-actions">
+                    <h6 class="mb-3 glow-text">Actions</h6>
+                    
+                    {% if user.id != session.user_id %}
+                    <form action="{{ url_for('admin_toggle_user_active', user_id=user.id) }}" method="post" class="mb-3">
+                        <button type="submit" class="btn btn-cyber btn-sm w-100">
+                            <i class="fas {{ 'fa-user-slash' if user.is_active else 'fa-user-check' }} me-2"></i>
+                            {{ 'Deactivate' if user.is_active else 'Activate' }} User
+                        </button>
+                    </form>
+                    
+                    <form action="{{ url_for('admin_reset_user_password', user_id=user.id) }}" method="post" class="mb-3">
+                        <button type="submit" class="btn btn-cyber btn-sm w-100">
+                            <i class="fas fa-key me-2"></i>Reset Password
+                        </button>
+                    </form>
+                    {% else %}
+                    <div class="alert alert-info" role="alert">
+                        <i class="fas fa-info-circle me-2"></i>You cannot modify your own account
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- User's Documents -->
+    <div class="col-md-8 mb-4">
+        <div class="card-blockchain">
+            <div class="card-body">
+                <h5 class="card-title mb-4">
+                    <i class="fas fa-file-alt me-2"></i>Documents
+                    <small class="text-muted ms-2">({{ documents|length }} total)</small>
+                </h5>
+                
+                {% if documents %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Filename</th>
+                                <th>Upload Date</th>
+                                <th>IPFS Hash</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for doc in documents %}
+                            <tr>
+                                <td title="{{ doc.filename }}">{{ doc.filename | truncate(30, true) }}</td>
+                                <td>{{ doc.upload_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                                <td>
+                                    <span class="text-monospace" title="{{ doc.ipfs_hash }}">
+                                        {{ doc.ipfs_hash | truncate(20, true) }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>This user has not uploaded any documents
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- User's Access Logs -->
+<div class="card-blockchain mb-4">
+    <div class="card-body">
+        <h5 class="card-title mb-4">
+            <i class="fas fa-history me-2"></i>Access Logs
+            <small class="text-muted ms-2">({{ access_logs|length }} entries)</small>
+        </h5>
+        
+        {% if access_logs %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Document</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in access_logs %}
+                    <tr>
+                        <td>{{ log.access_time.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                        <td>
+                            {% for doc in documents %}
+                                {% if doc.id == log.document_id %}
+                                    {{ doc.filename | truncate(30, true) }}
+                                {% endif %}
+                            {% endfor %}
+                        </td>
+                        <td>
+                            {% if log.action == 'view' %}
+                                <span class="badge bg-info">Viewed</span>
+                            {% elif log.action == 'download' %}
+                                <span class="badge bg-warning">Downloaded</span>
+                            {% else %}
+                                <span class="badge bg-secondary">{{ log.action }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i>No access logs found for this user
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

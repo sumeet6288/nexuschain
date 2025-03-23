@@ -1,0 +1,86 @@
+{% extends "admin/base.html" %}
+
+{% block admin_title %}User Management{% endblock %}
+
+{% block admin_actions %}
+<a href="{{ url_for('admin_dashboard') }}" class="btn btn-cyber">
+    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+</a>
+{% endblock %}
+
+{% block admin_content %}
+<div class="card-blockchain">
+    <div class="card-body">
+        <h5 class="card-title mb-4">
+            <i class="fas fa-users me-2"></i>All Users
+            <small class="text-muted ms-2">({{ users|length }} total)</small>
+        </h5>
+        
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Username</th>
+                        <th>Registration Date</th>
+                        <th>Last Login</th>
+                        <th>Documents</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>{{ user.id }}</td>
+                        <td>{{ user.username }}</td>
+                        <td>{{ user.registration_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>
+                            {% if user.last_login %}
+                                {{ user.last_login.strftime('%Y-%m-%d %H:%M') }}
+                            {% else %}
+                                <span class="text-muted">Never</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% set doc_count = user.documents|length %}
+                            <span class="cyber-badge">{{ doc_count }}</span>
+                        </td>
+                        <td>
+                            {% if user.is_admin %}
+                                <span class="badge bg-primary">Admin</span>
+                            {% else %}
+                                <span class="badge bg-secondary">User</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if user.is_active %}
+                                <span class="badge bg-success">Active</span>
+                            {% else %}
+                                <span class="badge bg-danger">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <a href="{{ url_for('admin_user_details', user_id=user.id) }}" class="btn btn-cyber btn-sm">
+                                    <i class="fas fa-info-circle"></i>
+                                </a>
+                                
+                                {% if user.id != session.user_id %}
+                                <form action="{{ url_for('admin_toggle_user_active', user_id=user.id) }}" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-cyber btn-sm" title="{{ 'Deactivate' if user.is_active else 'Activate' }} User">
+                                        <i class="fas {{ 'fa-user-slash' if user.is_active else 'fa-user-check' }}"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
