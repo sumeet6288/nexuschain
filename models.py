@@ -8,6 +8,9 @@ class User(db.Model):
     public_key = db.Column(db.Text, nullable=False)
     private_key_encrypted = db.Column(db.LargeBinary, nullable=False)  # Encrypted private key
     registration_date = db.Column(db.DateTime, default=datetime.utcnow)
+    is_admin = db.Column(db.Boolean, default=False)  # Admin flag
+    is_active = db.Column(db.Boolean, default=True)  # Account status
+    last_login = db.Column(db.DateTime, nullable=True)  # Track last login
     documents = db.relationship('Document', backref='owner', lazy=True)
     access_logs = db.relationship('AccessLog', backref='user', lazy=True)
 

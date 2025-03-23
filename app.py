@@ -1,7 +1,7 @@
 import os
 import logging
 from datetime import datetime
-from flask import Flask, render_template, request, redirect, url_for, flash, session, jsonify, send_file
+from flask import Flask, render_template, request, redirect, url_for, flash, session, jsonify, send_file, abort
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import DeclarativeBase
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -9,6 +9,7 @@ from werkzeug.utils import secure_filename
 import uuid
 import io
 import json
+from functools import wraps
 
 # Configure logging
 logging.basicConfig(level=logging.DEBUG)
@@ -61,17 +62,17 @@ def register():
         
         # Validate input
         if not username or not password:
-            flash('Username and password are required')
+            flash('Username and password are required', 'danger')
             return redirect(url_for('register'))
             
         if password != confirm_password:
-            flash('Passwords do not match')
+            flash('Passwords do not match', 'danger')
             return redirect(url_for('register'))
             
         # Check if user already exists
         existing_user = User.query.filter_by(username=username).first()
         if existing_user:
-            flash('Username already exists')
+            flash('Username already exists', 'danger')
             return redirect(url_for('register'))
             
         # Generate encryption keys for the user
@@ -82,13 +83,15 @@ def register():
             username=username,
             password_hash=generate_password_hash(password),
             public_key=public_key,
-            private_key_encrypted=encrypt_file(private_key.encode(), password.encode())
+            private_key_encrypted=encrypt_file(private_key.encode(), password.encode()),
+            is_admin=False,  # Default is not admin
+            is_active=True   # Default is active
         )
         
         db.session.add(new_user)
         db.session.commit()
         
-        flash('Registration successful! Please log in.')
+        flash('Registration successful! Please log in.', 'success')
         return redirect(url_for('login'))
         
     return render_template('register.html')
@@ -102,22 +105,37 @@ def login():
         user = User.query.filter_by(username=username).first()
         
         if not user or not check_password_hash(user.password_hash, password):
-            flash('Invalid username or password')
+            flash('Invalid username or password', 'danger')
             return redirect(url_for('login'))
+        
+        # Check if account is active
+        if not user.is_active:
+            flash('Your account has been deactivated. Please contact an administrator.', 'danger')
+            return redirect(url_for('login'))
+            
+        # Update last login time
+        user.last_login = datetime.utcnow()
+        db.session.commit()
             
         # Store user info in session
         session['user_id'] = user.id
         session['username'] = user.username
+        session['is_admin'] = user.is_admin
         
-        flash('Login successful!')
-        return redirect(url_for('dashboard'))
+        flash('Login successful!', 'success')
+        
+        # Redirect to admin dashboard if user is admin
+        if user.is_admin:
+            return redirect(url_for('admin_dashboard'))
+        else:
+            return redirect(url_for('dashboard'))
         
     return render_template('login.html')
 
 @app.route('/logout')
 def logout():
     session.clear()
-    flash('You have been logged out')
+    flash('You have been logged out', 'info')
     return redirect(url_for('index'))
 
 @app.route('/dashboard')
@@ -281,6 +299,121 @@ def download_document(doc_id):
         download_name=document.filename,
         as_attachment=True
     )
+
+# Admin authentication decorator
+def admin_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if 'user_id' not in session:
+            flash('Please log in to access this page', 'danger')
+            return redirect(url_for('login'))
+            
+        user = User.query.get(session['user_id'])
+        if not user or not user.is_admin:
+            flash('You do not have permission to access this page', 'danger')
+            return abort(403)
+            
+        return f(*args, **kwargs)
+    return decorated_function
+
+# Admin routes
+@app.route('/admin')
+@admin_required
+def admin_dashboard():
+    users = User.query.all()
+    documents = Document.query.all()
+    
+    # Get system stats
+    stats = {
+        'total_users': User.query.count(),
+        'total_documents': Document.query.count(),
+        'total_blocks': len(blockchain.chain),
+        'total_transactions': sum(len(block.transactions) for block in blockchain.chain),
+        'storage_size': sum(len(ipfs_mock.get(doc.ipfs_hash) or b'') for doc in documents),
+    }
+    
+    return render_template('admin/dashboard.html', 
+                          users=users, 
+                          documents=documents, 
+                          stats=stats,
+                          blockchain_info={
+                              'chain_length': len(blockchain.chain),
+                              'last_block_hash': blockchain.chain[-1].hash if blockchain.chain else 'No blocks yet',
+                              'difficulty': blockchain.difficulty,
+                              'nodes': list(blockchain.nodes)
+                          })
+                          
+@app.route('/admin/users')
+@admin_required
+def admin_users():
+    users = User.query.all()
+    return render_template('admin/users.html', users=users)
+
+@app.route('/admin/user/<int:user_id>')
+@admin_required
+def admin_user_details(user_id):
+    user = User.query.get_or_404(user_id)
+    documents = Document.query.filter_by(owner_id=user_id).all()
+    access_logs = AccessLog.query.filter_by(user_id=user_id).order_by(AccessLog.access_time.desc()).all()
+    
+    return render_template('admin/user_details.html', 
+                          user=user, 
+                          documents=documents, 
+                          access_logs=access_logs)
+
+@app.route('/admin/user/<int:user_id>/toggle_active', methods=['POST'])
+@admin_required
+def admin_toggle_user_active(user_id):
+    user = User.query.get_or_404(user_id)
+    
+    # Don't allow deactivating your own account
+    if user.id == session['user_id']:
+        flash('You cannot deactivate your own account', 'danger')
+        return redirect(url_for('admin_users'))
+    
+    user.is_active = not user.is_active
+    db.session.commit()
+    
+    flash(f'User {user.username} {"activated" if user.is_active else "deactivated"} successfully', 'success')
+    return redirect(url_for('admin_users'))
+
+@app.route('/admin/user/<int:user_id>/reset_password', methods=['POST'])
+@admin_required
+def admin_reset_user_password(user_id):
+    user = User.query.get_or_404(user_id)
+    
+    # Generate a random temporary password
+    temp_password = os.urandom(8).hex()
+    
+    # Update user's password
+    user.password_hash = generate_password_hash(temp_password)
+    db.session.commit()
+    
+    flash(f'Password for {user.username} has been reset to: {temp_password}', 'success')
+    flash('Note: User will need to update their password after login', 'warning')
+    return redirect(url_for('admin_user_details', user_id=user_id))
+
+@app.route('/admin/documents')
+@admin_required
+def admin_documents():
+    documents = Document.query.all()
+    return render_template('admin/documents.html', documents=documents)
+
+@app.route('/admin/blockchain')
+@admin_required
+def admin_blockchain():
+    chain = []
+    for block in blockchain.chain:
+        chain.append({
+            'index': block.index,
+            'timestamp': block.timestamp,
+            'proof': block.proof,
+            'previous_hash': block.previous_hash,
+            'hash': block.calculate_hash(),
+            'transactions': [tx.to_dict() for tx in block.transactions]
+        })
+    
+    return render_template('admin/blockchain.html', chain=chain)
 
 # API endpoints for P2P network
 @app.route('/api/chain', methods=['GET'])
