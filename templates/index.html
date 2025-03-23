@@ -1,116 +1,469 @@
 {% extends "base.html" %}
 
 {% block content %}
-<header class="header-blockchain">
-    <div class="container header-content text-center">
-        <h1 class="display-4">Secure Document Transfer</h1>
-        <p class="lead">Using blockchain technology and advanced encryption</p>
+<!-- Hero Header with Animated Background -->
+<header class="header-blockchain position-relative" style="min-height: 75vh; display: flex; align-items: center; overflow: hidden;">
+    <!-- Animated grid lines -->
+    <div class="position-absolute" style="top: 0; left: 0; right: 0; bottom: 0; pointer-events: none;">
+        <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="grid-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="rgba(0, 243, 255, 0.05)" />
+                    <stop offset="100%" stop-color="rgba(157, 0, 255, 0.05)" />
+                </linearGradient>
+                <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                    <path d="M 40 0 L 0 0 0 40" fill="none" stroke="url(#grid-gradient)" stroke-width="0.5" />
+                </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#grid)" />
+        </svg>
+    </div>
+    
+    <!-- Animated particles in background -->
+    <div id="particles-js" class="position-absolute" style="top: 0; left: 0; right: 0; bottom: 0; z-index: 0;"></div>
+    
+    <div class="container header-content text-center position-relative" style="z-index: 2;">
+        <div class="mb-4">
+            <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 200 200" style="filter: drop-shadow(0 0 15px var(--neon-blue));">
+                <circle cx="100" cy="100" r="80" fill="none" stroke="var(--neon-blue)" stroke-width="2" />
+                <circle cx="100" cy="100" r="50" fill="none" stroke="var(--neon-blue)" stroke-width="2" />
+                <path d="M100,20 L100,180" stroke="var(--neon-blue)" stroke-width="2" stroke-dasharray="5,5">
+                    <animate attributeName="stroke-dashoffset" from="0" to="20" dur="3s" repeatCount="indefinite" />
+                </path>
+                <path d="M20,100 L180,100" stroke="var(--neon-blue)" stroke-width="2" stroke-dasharray="5,5">
+                    <animate attributeName="stroke-dashoffset" from="0" to="20" dur="3s" repeatCount="indefinite" />
+                </path>
+                <circle cx="100" cy="100" r="25" fill="rgba(0, 243, 255, 0.2)" stroke="var(--neon-blue)" stroke-width="2" />
+                <text x="100" y="105" text-anchor="middle" fill="var(--neon-blue)" font-family="'Orbitron', sans-serif" font-size="12">NEXUSCHAIN</text>
+            </svg>
+        </div>
+        <h1 class="display-4 text-glow" style="font-family: 'Orbitron', sans-serif; text-transform: uppercase; letter-spacing: 2px; font-weight: 700; font-size: 3.5rem;">NEXUS<span style="color: var(--neon-blue);">CHAIN</span></h1>
+        <p class="lead" style="font-size: 1.2rem; max-width: 700px; margin: 1.5rem auto; color: rgba(255, 255, 255, 0.9);">Advanced blockchain document transmission with quantum-resistant encryption</p>
+        
+        <!-- Animated glowing button -->
+        <div class="mt-5">
+            {% if session.get('user_id') %}
+                <a href="{{ url_for('dashboard') }}" class="btn btn-cyber btn-lg me-2" style="min-width: 200px; padding: 0.8rem 2rem;">
+                    <i class="fas fa-tachometer-alt me-2"></i> ACCESS DASHBOARD
+                </a>
+            {% else %}
+                <a href="{{ url_for('register') }}" class="btn btn-cyber btn-lg me-3" style="min-width: 200px; padding: 0.8rem 2rem;">
+                    <i class="fas fa-fingerprint me-2"></i> CREATE IDENTITY
+                </a>
+                <a href="{{ url_for('login') }}" class="btn btn-lg glow-border" style="min-width: 200px; padding: 0.8rem 2rem; border: 1px solid var(--neon-blue); background: transparent; color: var(--neon-blue);">
+                    <i class="fas fa-shield-alt me-2"></i> SECURE LOGIN
+                </a>
+            {% endif %}
+        </div>
+        
+        <!-- Scroll indicator -->
+        <div class="position-absolute start-50 translate-middle-x" style="bottom: 20px; animation: bounce 2s infinite;">
+            <a href="#features" style="color: var(--neon-blue); opacity: 0.7;">
+                <i class="fas fa-chevron-down fa-2x"></i>
+            </a>
+        </div>
     </div>
 </header>
 
-<div class="container">
-    <div class="row align-items-center mb-5">
+<div class="container py-5">
+    <!-- Feature Section -->
+    <div class="row align-items-center mb-5" id="features">
         <div class="col-md-6">
-            <h2>Blockchain-Powered Security</h2>
-            <p class="lead">Our platform leverages blockchain technology to ensure the integrity and security of your document transfers.</p>
-            <p>Every document uploaded to our system is encrypted with AES-256 before storage, and its hash is recorded on our immutable blockchain. This means your documents cannot be tampered with or accessed without proper authorization.</p>
-            <div class="mt-4">
-                {% if session.get('user_id') %}
-                    <a href="{{ url_for('dashboard') }}" class="btn btn-primary me-2"><i class="fas fa-tachometer-alt me-1"></i> Go to Dashboard</a>
-                {% else %}
-                    <a href="{{ url_for('register') }}" class="btn btn-primary me-2"><i class="fas fa-user-plus me-1"></i> Register</a>
-                    <a href="{{ url_for('login') }}" class="btn btn-outline-primary"><i class="fas fa-sign-in-alt me-1"></i> Login</a>
-                {% endif %}
+            <h2 class="text-glow mb-4" style="font-family: 'Orbitron', sans-serif;">BLOCKCHAIN SECURITY MATRIX</h2>
+            <p class="lead" style="color: var(--neon-blue);">Military-grade document protection through distributed ledger technology</p>
+            <p>Every document transmitted through our system undergoes AES-256 bit encryption before being committed to the blockchain. Document fingerprints are recorded as immutable transactions, creating a tamper-proof security layer accessible only through advanced cryptographic authentication.</p>
+            <div class="mt-4 d-flex flex-wrap">
+                <div class="cyber-badge me-3 mb-2">
+                    <i class="fas fa-lock-alt me-1"></i> AES-256
+                </div>
+                <div class="cyber-badge me-3 mb-2">
+                    <i class="fas fa-fingerprint me-1"></i> SHA-256
+                </div>
+                <div class="cyber-badge me-3 mb-2">
+                    <i class="fas fa-key me-1"></i> RSA-2048
+                </div>
+                <div class="cyber-badge me-3 mb-2">
+                    <i class="fas fa-link me-1"></i> BLOCKCHAIN
+                </div>
             </div>
         </div>
         <div class="col-md-6 mt-4 mt-md-0 text-center">
-            <svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 600 600" class="img-fluid">
-                <g fill="none" stroke="#6c757d" stroke-width="2">
-                    <circle cx="300" cy="300" r="150" />
-                    <circle cx="300" cy="300" r="200" />
-                    <circle cx="300" cy="300" r="250" />
+            <!-- Interactive blockchain visualization -->
+            <svg xmlns="http://www.w3.org/2000/svg" width="350" height="350" viewBox="0 0 600 600" class="img-fluid">
+                <!-- Animated background circles -->
+                <g fill="none">
+                    <circle cx="300" cy="300" r="250" stroke="rgba(0, 243, 255, 0.1)" stroke-width="1">
+                        <animate attributeName="r" from="250" to="255" dur="3s" repeatCount="indefinite" />
+                    </circle>
+                    <circle cx="300" cy="300" r="200" stroke="rgba(0, 243, 255, 0.15)" stroke-width="1">
+                        <animate attributeName="r" from="200" to="205" dur="4s" repeatCount="indefinite" />
+                    </circle>
+                    <circle cx="300" cy="300" r="150" stroke="rgba(0, 243, 255, 0.2)" stroke-width="1">
+                        <animate attributeName="r" from="150" to="155" dur="5s" repeatCount="indefinite" />
+                    </circle>
                 </g>
-                <g fill="#3d5afe" class="node-icon">
-                    <circle cx="300" cy="50" r="20" />
-                    <circle cx="550" cy="300" r="20" />
-                    <circle cx="300" cy="550" r="20" />
-                    <circle cx="50" cy="300" r="20" />
+                
+                <!-- Nodes with glow effect -->
+                <g class="node-icon">
+                    <circle cx="300" cy="50" r="18" fill="var(--neon-blue)" filter="url(#glow)" />
+                    <circle cx="550" cy="300" r="18" fill="var(--neon-blue)" filter="url(#glow)" />
+                    <circle cx="300" cy="550" r="18" fill="var(--neon-blue)" filter="url(#glow)" />
+                    <circle cx="50" cy="300" r="18" fill="var(--neon-blue)" filter="url(#glow)" />
                 </g>
-                <g fill="#6c757d">
-                    <circle cx="427" cy="127" r="15" />
-                    <circle cx="473" cy="427" r="15" />
-                    <circle cx="127" cy="473" r="15" />
-                    <circle cx="127" cy="127" r="15" />
+                
+                <!-- Secondary nodes -->
+                <g>
+                    <circle cx="427" cy="127" r="12" fill="rgba(157, 0, 255, 0.8)" filter="url(#glow)" />
+                    <circle cx="473" cy="427" r="12" fill="rgba(157, 0, 255, 0.8)" filter="url(#glow)" />
+                    <circle cx="127" cy="473" r="12" fill="rgba(157, 0, 255, 0.8)" filter="url(#glow)" />
+                    <circle cx="127" cy="127" r="12" fill="rgba(157, 0, 255, 0.8)" filter="url(#glow)" />
                 </g>
-                <g stroke="#3d5afe" stroke-width="2">
-                    <line x1="300" y1="50" x2="427" y2="127" />
-                    <line x1="427" y1="127" x2="550" y2="300" />
-                    <line x1="550" y1="300" x2="473" y2="427" />
-                    <line x1="473" y1="427" x2="300" y2="550" />
-                    <line x1="300" y1="550" x2="127" y2="473" />
-                    <line x1="127" y1="473" x2="50" y2="300" />
-                    <line x1="50" y1="300" x2="127" y2="127" />
-                    <line x1="127" y1="127" x2="300" y2="50" />
+                
+                <!-- Connection lines with animation -->
+                <g>
+                    <line x1="300" y1="50" x2="427" y2="127" stroke="var(--neon-blue)" stroke-width="2" stroke-dasharray="4,4">
+                        <animate attributeName="stroke-dashoffset" from="0" to="16" dur="2s" repeatCount="indefinite" />
+                    </line>
+                    <line x1="427" y1="127" x2="550" y2="300" stroke="var(--neon-blue)" stroke-width="2" stroke-dasharray="4,4">
+                        <animate attributeName="stroke-dashoffset" from="0" to="16" dur="2s" repeatCount="indefinite" />
+                    </line>
+                    <line x1="550" y1="300" x2="473" y2="427" stroke="var(--neon-blue)" stroke-width="2" stroke-dasharray="4,4">
+                        <animate attributeName="stroke-dashoffset" from="0" to="16" dur="2s" repeatCount="indefinite" />
+                    </line>
+                    <line x1="473" y1="427" x2="300" y2="550" stroke="var(--neon-blue)" stroke-width="2" stroke-dasharray="4,4">
+                        <animate attributeName="stroke-dashoffset" from="0" to="16" dur="2s" repeatCount="indefinite" />
+                    </line>
+                    <line x1="300" y1="550" x2="127" y2="473" stroke="var(--neon-blue)" stroke-width="2" stroke-dasharray="4,4">
+                        <animate attributeName="stroke-dashoffset" from="0" to="16" dur="2s" repeatCount="indefinite" />
+                    </line>
+                    <line x1="127" y1="473" x2="50" y2="300" stroke="var(--neon-blue)" stroke-width="2" stroke-dasharray="4,4">
+                        <animate attributeName="stroke-dashoffset" from="0" to="16" dur="2s" repeatCount="indefinite" />
+                    </line>
+                    <line x1="50" y1="300" x2="127" y2="127" stroke="var(--neon-blue)" stroke-width="2" stroke-dasharray="4,4">
+                        <animate attributeName="stroke-dashoffset" from="0" to="16" dur="2s" repeatCount="indefinite" />
+                    </line>
+                    <line x1="127" y1="127" x2="300" y2="50" stroke="var(--neon-blue)" stroke-width="2" stroke-dasharray="4,4">
+                        <animate attributeName="stroke-dashoffset" from="0" to="16" dur="2s" repeatCount="indefinite" />
+                    </line>
                 </g>
-                <circle cx="300" cy="300" r="50" fill="#6c757d" />
-                <text x="300" y="305" text-anchor="middle" fill="#ffffff" font-family="Arial" font-size="20">SECURE</text>
+                
+                <!-- Central node -->
+                <g>
+                    <circle cx="300" cy="300" r="45" fill="var(--glass-bg)" stroke="var(--neon-blue)" stroke-width="2" />
+                    <text x="300" y="305" text-anchor="middle" fill="var(--neon-blue)" font-family="'Orbitron', sans-serif" font-size="18" font-weight="bold">NEXUS</text>
+                </g>
+                
+                <!-- Filter definitions -->
+                <defs>
+                    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+                        <feGaussianBlur stdDeviation="5" result="blur" />
+                        <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                    </filter>
+                </defs>
             </svg>
         </div>
     </div>
 
-    <hr class="my-5">
+    <hr class="my-5" style="border-color: rgba(0, 243, 255, 0.2); border-width: 1px;">
 
+    <!-- Features Cards -->
     <div class="row mb-5">
         <div class="col-md-4 mb-4">
             <div class="card h-100 dashboard-card">
                 <div class="card-body text-center">
-                    <div class="mb-3">
-                        <i class="fas fa-lock fa-3x text-primary"></i>
+                    <div class="mb-3 d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px; border-radius: 50%; background: rgba(0, 243, 255, 0.1);">
+                        <i class="fas fa-lock-alt fa-2x" style="color: var(--neon-blue);"></i>
                     </div>
-                    <h3 class="card-title">End-to-End Encryption</h3>
-                    <p class="card-text">All documents are encrypted using AES-256 encryption before being stored, ensuring that only authorized users can access their contents.</p>
+                    <h3 class="card-title" style="font-family: 'Orbitron', sans-serif; font-size: 1.5rem;">Quantum-Grade Encryption</h3>
+                    <p class="card-text">Military-grade AES-256 encryption with advanced key derivation protocols ensures that only authorized individuals can decrypt document contents.</p>
+                    <div class="cyber-badge mt-2">
+                        <i class="fas fa-shield-alt me-1"></i> AES-256
+                    </div>
                 </div>
             </div>
         </div>
         <div class="col-md-4 mb-4">
             <div class="card h-100 dashboard-card">
                 <div class="card-body text-center">
-                    <div class="mb-3">
-                        <i class="fas fa-link fa-3x text-primary"></i>
+                    <div class="mb-3 d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px; border-radius: 50%; background: rgba(157, 0, 255, 0.1);">
+                        <i class="fas fa-link fa-2x" style="color: var(--neon-purple);"></i>
                     </div>
-                    <h3 class="card-title">Blockchain Verified</h3>
-                    <p class="card-text">Document transfers are recorded on our blockchain, creating an immutable record of all transactions and preventing tampering.</p>
+                    <h3 class="card-title" style="font-family: 'Orbitron', sans-serif; font-size: 1.5rem;">Immutable Ledger</h3>
+                    <p class="card-text">Every document transfer is permanently recorded on the blockchain with SHA-256 cryptographic verification, creating a tamper-proof audit trail.</p>
+                    <div class="cyber-badge mt-2">
+                        <i class="fas fa-cube me-1"></i> BLOCKCHAIN
+                    </div>
                 </div>
             </div>
         </div>
         <div class="col-md-4 mb-4">
             <div class="card h-100 dashboard-card">
                 <div class="card-body text-center">
-                    <div class="mb-3">
-                        <i class="fas fa-database fa-3x text-primary"></i>
+                    <div class="mb-3 d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px; border-radius: 50%; background: rgba(255, 0, 245, 0.1);">
+                        <i class="fas fa-database fa-2x" style="color: var(--neon-pink);"></i>
                     </div>
-                    <h3 class="card-title">IPFS Storage</h3>
-                    <p class="card-text">Documents are stored using a distributed file system similar to IPFS, providing redundancy and resistance to censorship.</p>
+                    <h3 class="card-title" style="font-family: 'Orbitron', sans-serif; font-size: 1.5rem;">Distributed Storage</h3>
+                    <p class="card-text">Documents are stored using a distributed file system based on IPFS protocols, ensuring redundancy, censorship resistance, and high availability.</p>
+                    <div class="cyber-badge mt-2">
+                        <i class="fas fa-network-wired me-1"></i> IPFS
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
+    <!-- How It Works -->
     <div class="row mb-5">
-        <div class="col-md-6 offset-md-3">
+        <div class="col-lg-8 offset-lg-2">
             <div class="card card-blockchain">
+                <div class="card-header">
+                    <h3 class="card-title mb-0 text-glow"><i class="fas fa-microchip me-2"></i>SYSTEM ARCHITECTURE</h3>
+                </div>
                 <div class="card-body">
-                    <h3 class="card-title text-center mb-4">How It Works</h3>
-                    <ol class="list-group list-group-numbered mb-0">
-                        <li class="list-group-item">Upload your document to our secure platform</li>
-                        <li class="list-group-item">Document is encrypted with AES-256 encryption</li>
-                        <li class="list-group-item">Encrypted document is stored in our distributed storage</li>
-                        <li class="list-group-item">Document hash is recorded on the blockchain</li>
-                        <li class="list-group-item">Access document with your private key when needed</li>
-                    </ol>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="cyber-process-flow">
+                                <div class="cyber-step mb-4">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <div class="cyber-badge me-3">01</div>
+                                        <h5 class="mb-0" style="color: var(--neon-blue);">Document Upload</h5>
+                                    </div>
+                                    <div class="ps-5">
+                                        <p class="mb-0 small">Secure document transmission to NexusChain network</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="cyber-step mb-4">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <div class="cyber-badge me-3">02</div>
+                                        <h5 class="mb-0" style="color: var(--neon-blue);">Encryption Protocol</h5>
+                                    </div>
+                                    <div class="ps-5">
+                                        <p class="mb-0 small">AES-256 client-side encryption with unique cryptographic key</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="cyber-step mb-4">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <div class="cyber-badge me-3">03</div>
+                                        <h5 class="mb-0" style="color: var(--neon-blue);">Distributed Storage</h5>
+                                    </div>
+                                    <div class="ps-5">
+                                        <p class="mb-0 small">Encrypted document distribution across IPFS network nodes</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="cyber-process-flow">
+                                <div class="cyber-step mb-4">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <div class="cyber-badge me-3">04</div>
+                                        <h5 class="mb-0" style="color: var(--neon-blue);">Blockchain Verification</h5>
+                                    </div>
+                                    <div class="ps-5">
+                                        <p class="mb-0 small">Document hash signature recorded on immutable ledger</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="cyber-step mb-4">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <div class="cyber-badge me-3">05</div>
+                                        <h5 class="mb-0" style="color: var(--neon-blue);">Secure Access Protocol</h5>
+                                    </div>
+                                    <div class="ps-5">
+                                        <p class="mb-0 small">Authorized retrieval through private key authentication</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="cyber-step mb-4">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <div class="cyber-badge me-3">06</div>
+                                        <h5 class="mb-0" style="color: var(--neon-blue);">Decryption Sequence</h5>
+                                    </div>
+                                    <div class="ps-5">
+                                        <p class="mb-0 small">Client-side document decryption for secure viewing</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Call to Action -->
+    <div class="row mb-4">
+        <div class="col-md-10 offset-md-1">
+            <div class="card text-center" style="background: linear-gradient(45deg, rgba(10, 36, 99, 0.8), rgba(24, 0, 41, 0.8)); border: none; border-radius: 12px; overflow: hidden; position: relative;">
+                <!-- Background animated pattern -->
+                <div class="position-absolute" style="top: 0; left: 0; right: 0; bottom: 0; overflow: hidden; opacity: 0.1;">
+                    <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <pattern id="circuitPattern" width="100" height="100" patternUnits="userSpaceOnUse">
+                                <path d="M30,10 L70,10 M50,10 L50,30 M30,50 L70,50 M10,30 L10,70 M90,30 L90,70 M30,90 L70,90 M10,30 L30,10 M90,30 L70,10 M10,70 L30,90 M90,70 L70,90" stroke="var(--neon-blue)" stroke-width="1" fill="none" />
+                                <circle cx="50" cy="50" r="5" fill="none" stroke="var(--neon-purple)" />
+                                <circle cx="10" cy="30" r="2" fill="var(--neon-blue)" />
+                                <circle cx="10" cy="70" r="2" fill="var(--neon-blue)" />
+                                <circle cx="90" cy="30" r="2" fill="var(--neon-blue)" />
+                                <circle cx="90" cy="70" r="2" fill="var(--neon-blue)" />
+                                <circle cx="30" cy="10" r="2" fill="var(--neon-blue)" />
+                                <circle cx="70" cy="10" r="2" fill="var(--neon-blue)" />
+                                <circle cx="30" cy="90" r="2" fill="var(--neon-blue)" />
+                                <circle cx="70" cy="90" r="2" fill="var(--neon-blue)" />
+                            </pattern>
+                        </defs>
+                        <rect width="100%" height="100%" fill="url(#circuitPattern)" />
+                    </svg>
+                </div>
+                
+                <div class="card-body py-5">
+                    <h2 class="text-glow mb-4" style="font-family: 'Orbitron', sans-serif; text-transform: uppercase;">Secure Your Documents Today</h2>
+                    <p class="lead mb-4" style="max-width: 700px; margin: 0 auto;">Experience military-grade document security with blockchain verification and quantum-resistant encryption.</p>
+                    <div class="mt-4">
+                        {% if session.get('user_id') %}
+                            <a href="{{ url_for('dashboard') }}" class="btn btn-cyber btn-lg">
+                                <i class="fas fa-tachometer-alt me-2"></i> ACCESS SECURE DASHBOARD
+                            </a>
+                        {% else %}
+                            <a href="{{ url_for('register') }}" class="btn btn-cyber btn-lg">
+                                <i class="fas fa-shield-alt me-2"></i> INITIALIZE SECURITY PROTOCOL
+                            </a>
+                        {% endif %}
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
+
+<style>
+@keyframes bounce {
+    0%, 20%, 50%, 80%, 100% {
+        transform: translateY(0);
+    }
+    40% {
+        transform: translateY(-10px);
+    }
+    60% {
+        transform: translateY(-5px);
+    }
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<!-- Particles.js for futuristic background -->
+<script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize particles
+        if (typeof particlesJS !== 'undefined') {
+            particlesJS('particles-js', {
+                "particles": {
+                    "number": {
+                        "value": 120,
+                        "density": {
+                            "enable": true,
+                            "value_area": 800
+                        }
+                    },
+                    "color": {
+                        "value": "#00f3ff"
+                    },
+                    "shape": {
+                        "type": "circle",
+                        "stroke": {
+                            "width": 0,
+                            "color": "#000000"
+                        },
+                        "polygon": {
+                            "nb_sides": 5
+                        }
+                    },
+                    "opacity": {
+                        "value": 0.3,
+                        "random": true,
+                        "anim": {
+                            "enable": false,
+                            "speed": 1,
+                            "opacity_min": 0.1,
+                            "sync": false
+                        }
+                    },
+                    "size": {
+                        "value": 3,
+                        "random": true,
+                        "anim": {
+                            "enable": false,
+                            "speed": 40,
+                            "size_min": 0.1,
+                            "sync": false
+                        }
+                    },
+                    "line_linked": {
+                        "enable": true,
+                        "distance": 150,
+                        "color": "#00f3ff",
+                        "opacity": 0.2,
+                        "width": 1
+                    },
+                    "move": {
+                        "enable": true,
+                        "speed": 2,
+                        "direction": "none",
+                        "random": false,
+                        "straight": false,
+                        "out_mode": "out",
+                        "bounce": false,
+                        "attract": {
+                            "enable": false,
+                            "rotateX": 600,
+                            "rotateY": 1200
+                        }
+                    }
+                },
+                "interactivity": {
+                    "detect_on": "canvas",
+                    "events": {
+                        "onhover": {
+                            "enable": true,
+                            "mode": "grab"
+                        },
+                        "onclick": {
+                            "enable": true,
+                            "mode": "push"
+                        },
+                        "resize": true
+                    },
+                    "modes": {
+                        "grab": {
+                            "distance": 140,
+                            "line_linked": {
+                                "opacity": 0.8
+                            }
+                        },
+                        "push": {
+                            "particles_nb": 4
+                        }
+                    }
+                },
+                "retina_detect": true
+            });
+        }
+        
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+    });
+</script>
 {% endblock %}
