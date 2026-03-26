@@ -1,0 +1,13 @@
+runtime: python311
+entrypoint: gunicorn -b :$PORT app:app
+
+handlers:
+  - url: /static
+    static_dir: static
+  - url: /.*
+    script: auto
+
+env_variables:
+  SQLALCHEMY_DATABASE_URI: "sqlite:////tmp/blockchain.db"
+
+instance_class: F1

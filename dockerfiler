@@ -1,0 +1,22 @@
+FROM python:3.9-slim
+
+# Install system dependencies
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends gcc python3-dev && \
+    rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt gunicorn
+
+COPY . .
+
+ENV PORT 8080
+EXPOSE $PORT
+
+# Production server command (critical)
+CMD exec gunicorn --bind :$PORT --workers 1 --timeout 120 --access-logfile - --error-logfile - main:app
+
+
+
+
